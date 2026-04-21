@@ -8,14 +8,8 @@ service externalAPI{
         EmailAddress,
         OrdinalNumber,
         SearchEmailAddress
-    };
-    entity FaxNumber as projection on s4.A_AddressFaxNumber{
-        AddressID,
-        FaxCountry,
-        FaxNumber,
-        InternationalFaxNumber
-    };
-
-    entity Employee as projection on s4.A_BPEmployment;
+    };   
+    entity faxNumber as projection on db.faxNumber;
     entity Customer as projection on db.Customer;
+    action syncFaxData() returns String;
 }

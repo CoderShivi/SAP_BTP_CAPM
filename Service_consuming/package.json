@@ -29,7 +29,15 @@
               "APIKey": "E88cs9NiHTN15AUhPUt8HwbEwnVAjWFl"
             }
           }
-        }
+        },
+        "[hybrid]": {
+          "credentials": {
+            "url": "https://sandbox.api.sap.com/s4hanacloud/sap/opu/odata/sap/API_BUSINESS_PARTNER",
+            "headers": {
+              "APIKey": "E88cs9NiHTN15AUhPUt8HwbEwnVAjWFl"
+            }
+          }
+        }      
       }
     }
   }

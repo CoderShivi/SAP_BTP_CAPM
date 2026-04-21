@@ -1,8 +1,8 @@
 const cds = require('@sap/cds');
 const { INSERT, SELECT, UPDATE, DELETE } = require('@sap/cds/lib/ql/cds-ql');
-
 module.exports = cds.service.impl(async function () {
     const { Vehicles, Dealers, Orders, State_taxes, Payments, Deliveries} = this.entities
+    const addressSrv = await cds.connect.to('ADDRESS_API_Local');
 
     this.before('CREATE', Vehicles, async (req) => {
         const { state_name, dealer_id, oldPrice, newPrice, modelName } = req.data;    
@@ -33,6 +33,7 @@ module.exports = cds.service.impl(async function () {
 
     this.on("CREATE", Vehicles, async (req) => {
         try {
+             const data = req.data
             const vehicle = await INSERT.into(Vehicles).entries(data)
             return {
                 data: vehicle,
@@ -99,34 +100,38 @@ module.exports = cds.service.impl(async function () {
     })
 
     // Validation for dealer
-    this.before('CREATE', Dealers, async (req) => {
-        const { name,phoneNo,locations,email } = req.data
-        const createdAt=new Date();
-        const createdBy=req.user.id;
-        const modifiedAt=new Date();
-        const modifiedBy=req.user.id;      
-        if (!name || !phoneNo || !locations || !email) {
-            req.error("name, phoneNo, locations and email is required")
-        }
-        if (email) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                req.error('Invalid Email Format');
-            }
-        }
-        if (phoneNo) {
-            const phoneRegex = /^[0-9]{10}$/;
-            if (!phoneRegex.test(phoneNo)) {
-                req.error('Phone number must be 10 digits');
-            }
-        }
-
-        req.data.createdAt=createdAt;
-        req.data.createdBy=createdBy;
-        req.data.modifiedAt=modifiedAt;
-        req.data.modifiedBy=modifiedBy;
-
-    })
+   this.before('CREATE', 'Dealers', async (req) => {
+ 
+    const { name, phoneNo, locations, email } = req.data;
+ 
+    const createdAt = new Date();
+    const createdBy = req.user.id;
+    const modifiedAt = new Date();
+    const modifiedBy = req.user.id;
+ 
+    if (!name || !phoneNo || !locations || !email) {
+      req.error("name, phoneNo, locations and email are required");
+    }
+ 
+    if (email) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        req.error('Invalid Email Format');
+      }
+    }
+ 
+    if (phoneNo) {
+      const phoneRegex = /^[0-9]{10}$/;
+      if (!phoneRegex.test(phoneNo)) {
+        req.error('Phone number must be 10 digits');
+      }
+    }    
+    req.data.createdAt = createdAt;
+    req.data.createdBy = createdBy;
+    req.data.modifiedAt = modifiedAt;
+    req.data.modifiedBy = modifiedBy;
+ 
+  });
 
     this.on("CREATE", Dealers, async (req) => {
         try {
@@ -141,7 +146,6 @@ module.exports = cds.service.impl(async function () {
         }
 
     })
-
     this.on("READ", Dealers, async (req) => {
         try {
             const dealer = await SELECT.from(Dealers)
@@ -153,7 +157,6 @@ module.exports = cds.service.impl(async function () {
             req.error(500, "Server Error")
         }
     })
-
     this.on("UPDATE", Dealers, async (req) => {
         const modifiedAt=new Date()
         const modifiedBy=req.user.id
@@ -170,7 +173,6 @@ module.exports = cds.service.impl(async function () {
             req.error(500, "Server Error")
         }
     })
-
     this.on("DELETE", Dealers, async (req) => {
         try {
             await DELETE.from(Dealers).where({ id: req.data.id })
@@ -213,7 +215,6 @@ module.exports = cds.service.impl(async function () {
         } catch (error) {
             req.error(500, "Server Error")
         }
-
     })
 
     this.on("READ", Orders, async (req) => {
@@ -321,7 +322,9 @@ module.exports = cds.service.impl(async function () {
 
     this.on("DELETE", State_taxes, async (req) => {
         try {
-            await DELETE.from(State_taxes).where({ id: req.data.id })
+            
+          const state=  await DELETE.from(State_taxes).where({ name: req.data.name })
+          console.log(state)
             return {
                 message: "State_tax is deleted Succesfully"
             }
@@ -332,7 +335,7 @@ module.exports = cds.service.impl(async function () {
     })
 
     this.before('CREATE', 'Payments', (req) => {       
-        const { Amount, paymentMethod, paymentStatus, order } = req.data;
+        const { Amount, paymentMethod, paymentStatus, order_id } = req.data;
         const createdAt=new Date();
         const createdBy=req.user.id;
         const modifiedAt=new Date();
@@ -353,12 +356,11 @@ module.exports = cds.service.impl(async function () {
             req.error("Payment status is required");
         }
 
-        if (!order) {
+        if (!order_id) {
             req.error("Order reference is required");
         }
        
     });
-
     this.on("CREATE", Payments, async (req) => {
         try {
             const data = req.data
@@ -424,7 +426,7 @@ module.exports = cds.service.impl(async function () {
         req.data.modifiedAt=modifiedAt;
         req.data.modifiedBy=modifiedBy;
 
-        const { deliveryDate, deliveryStatus, order } = req.data;
+        const { deliveryDate, deliveryStatus, order_id } = req.data;
 
         if (!deliveryDate) {
             req.error("Delivery date is required");
@@ -434,7 +436,7 @@ module.exports = cds.service.impl(async function () {
             req.error("Delivery status is required");
         }
 
-        if (!order) {
+        if (!order_id) {
             req.error("Order reference is mandatory");
         }
 
@@ -490,4 +492,23 @@ module.exports = cds.service.impl(async function () {
             req.error(500, "Server Error")
         }
     })
+
+    this.on('getFullAddress', async (req) => {
+ 
+    const { dealerId } = req.data;
+ 
+    const dealer = await SELECT.one.from(Dealers)
+      .where({ id: dealerId });
+ 
+    if (!dealer) {
+      return "Dealer not found";
+    }
+    const location = dealer.locations;
+    const result = await addressSrv.send({
+      method: 'GET',
+      path: `odata/v4/map/getLocationDetails(address='${location}')`
+    });
+    console.log(result)
+    return result;
+  });
 })

@@ -1,0 +1,21 @@
+{
+  "xsappname": "testXsuaa-${org}-${space}",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.shivani",
+      "description": "shivani"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "shivani",
+      "description": "generated",
+      "scope-references": [
+        "$XSAPPNAME.shivani"
+      ],
+      "attribute-references": []
+    }
+  ]
+}

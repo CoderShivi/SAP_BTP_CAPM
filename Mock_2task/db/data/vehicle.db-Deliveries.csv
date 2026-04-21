@@ -1,0 +1,3 @@
+id,deliveryDate,deliveryStatus,order_id,createdAt,createdBy,modifiedAt,modifiedBy
+21703509-ce42-4a95-9423-2c1e4c64a4fd,2001-12-06,Pending,60223352-9b3c-4b5b-9df7-f61d8f73d73b,2008-06-11T00:00:00.000Z,createdBy-21703509,2007-01-09T00:00:00.000Z,modifiedBy-21703509
+21703510-3750-4c7b-af35-64e43ef0cfdc,2018-12-25,Shipped,60223352-9b3c-4b5b-9df7-f61d8f73d73b,2008-10-19T00:00:00.000Z,createdBy-21703510,2019-04-15T00:00:00.000Z,modifiedBy-21703510

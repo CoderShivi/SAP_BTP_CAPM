@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dealer Map</title>
+ 
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+ 
+  <style>
+    #map {
+      height: 500px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+ 
+<h2>Dealer Locations</h2>
+<div id="map"></div>
+ 
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+ 
+<script>
+ 
+  // Create map
+  const map = L.map('map').setView([17.3850, 78.4867], 10);
+ 
+  // Load OpenStreetMap tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap'
+  }).addTo(map);
+ 
+  // Fetch dealers from backend
+  fetch('/odata/v4/vehicle-services/Dealers')
+    .then(res => res.json())
+    .then(data => {
+ 
+      const dealers = data.value;
+      console.log(dealers) 
+      const bounds=[]
+      dealers.forEach(d => {
+ 
+        // skip if no coordinates
+        if (!d.latitude || !d.longitude) return;
+        const Latlang=[d.latitude, d.longitude]
+        // Add marker
+        L.marker(Latlang)
+          .addTo(map)
+          .bindPopup(
+            `<b>${d.name}</b><br>${d.locations}`
+          );
+        bounds.push(Latlang)
+      });
+      if (bounds.length) {
+        map.fitBounds(bounds);
+      }
+ 
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Failed to load dealers");
+    });
+ 
+</script>
+</body>
+</html>
+ 
